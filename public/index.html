@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="bg">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Job Board</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+
+    <!-- ── HEADER ──────────────────────────────────────── -->
+    <header>
+      <span class="header-icon">💼</span>
+      <h1>Job Board</h1>
+      <p>Намери или публикувай обява за работа</p>
+    </header>
+
+    <main>
+
+      <!-- ── ФОРМА ЗА ДОБАВЯНЕ ──────────────────────────── -->
+      <section class="card" id="section-add">
+        <h2>✏️ Добави нова обява</h2>
+        <form id="job-form">
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="title">Позиция *</label>
+              <input type="text" id="title" placeholder="напр. Junior Backend Developer" required />
+            </div>
+            <div class="form-group">
+              <label for="company">Компания *</label>
+              <input type="text" id="company" placeholder="напр. TechSoft Bulgaria" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="location">Локация *</label>
+              <input type="text" id="location" placeholder="напр. София, България" required />
+            </div>
+            <div class="form-group">
+              <label for="type">Тип *</label>
+              <select id="type" required>
+                <option value="">-- Избери тип --</option>
+                <option value="Full-time">Full-time</option>
+                <option value="Part-time">Part-time</option>
+                <option value="Remote">Remote</option>
+                <option value="Internship">Internship</option>
+                <option value="Freelance">Freelance</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="description">Описание *</label>
+            <textarea id="description" rows="4" placeholder="Опиши позицията..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="requirements">Изисквания <span class="hint">(разделени със запетая)</span></label>
+            <input type="text" id="requirements" placeholder="напр. JavaScript, React, Node.js" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="salaryMin">Мин. заплата (BGN)</label>
+              <input type="number" id="salaryMin" placeholder="напр. 2000" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="salaryMax">Макс. заплата (BGN)</label>
+              <input type="number" id="salaryMax" placeholder="напр. 4000" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="email">Имейл за контакт *</label>
+              <input type="email" id="email" placeholder="hr@company.com" required />
+            </div>
+          </div>
+
+          <div id="form-message"></div>
+          <button type="submit" class="btn btn-primary">🚀 Публикувай обява</button>
+
+        </form>
+      </section>
+
+      <!-- ── ТЪРСЕНЕ И ФИЛТРИ ───────────────────────────── -->
+      <section class="card" id="section-search">
+        <h2>🔎 Търсене и филтри</h2>
+        <div class="search-bar">
+          <input type="text" id="search" placeholder="Търси по позиция, описание или компания..." />
+        </div>
+
+        <div class="filters">
+          <div class="form-group">
+            <label for="filter-location">Локация</label>
+            <input type="text" id="filter-location" placeholder="напр. София" />
+          </div>
+          <div class="form-group">
+            <label for="filter-type">Тип</label>
+            <select id="filter-type">
+              <option value="">Всички типове</option>
+              <option value="Full-time">Full-time</option>
+              <option value="Part-time">Part-time</option>
+              <option value="Remote">Remote</option>
+              <option value="Internship">Internship</option>
+              <option value="Freelance">Freelance</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="filter-min-salary">Мин. заплата</label>
+            <input type="number" id="filter-min-salary" placeholder="напр. 2000" min="0" />
+          </div>
+          <div class="form-group">
+            <label for="filter-max-salary">Макс. заплата</label>
+            <input type="number" id="filter-max-salary" placeholder="напр. 5000" min="0" />
+          </div>
+          <button id="btn-filter" class="btn btn-secondary">⚡ Приложи</button>
+          <button id="btn-reset" class="btn btn-outline">✕ Изчисти</button>
+        </div>
+      </section>
+
+      <!-- ── ОБЯВИ ──────────────────────────────────────── -->
+      <section id="section-jobs">
+        <div class="jobs-header">
+          <h2>📌 Обяви <span id="jobs-count"></span></h2>
+        </div>
+
+        <div id="jobs-loading" class="loading hidden">Зареждане...</div>
+        <div id="jobs-list"></div>
+
+        <!-- Pagination -->
+        <div id="pagination" class="pagination hidden">
+          <button id="btn-prev" class="btn btn-outline">← Предишна</button>
+          <span id="page-info"></span>
+          <button id="btn-next" class="btn btn-outline">Следваща →</button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ── МОДАЛ ЗА РЕДАКТИРАНЕ ───────────────────────── -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>Редактирай обява</h3>
+          <button id="modal-close" class="btn-close">&times;</button>
+        </div>
+        <form id="edit-form">
+          <input type="hidden" id="edit-id" />
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Позиция *</label>
+              <input type="text" id="edit-title" required />
+            </div>
+            <div class="form-group">
+              <label>Компания *</label>
+              <input type="text" id="edit-company" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Локация *</label>
+              <input type="text" id="edit-location" required />
+            </div>
+            <div class="form-group">
+              <label>Тип *</label>
+              <select id="edit-type" required>
+                <option value="Full-time">Full-time</option>
+                <option value="Part-time">Part-time</option>
+                <option value="Remote">Remote</option>
+                <option value="Internship">Internship</option>
+                <option value="Freelance">Freelance</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Описание *</label>
+            <textarea id="edit-description" rows="4" required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Изисквания <span class="hint">(разделени със запетая)</span></label>
+            <input type="text" id="edit-requirements" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Мин. заплата</label>
+              <input type="number" id="edit-salary-min" min="0" />
+            </div>
+            <div class="form-group">
+              <label>Макс. заплата</label>
+              <input type="number" id="edit-salary-max" min="0" />
+            </div>
+            <div class="form-group">
+              <label>Имейл *</label>
+              <input type="email" id="edit-email" required />
+            </div>
+          </div>
+
+          <div id="edit-message"></div>
+          <div class="modal-actions">
+            <button type="button" id="modal-cancel" class="btn btn-outline">Отказ</button>
+            <button type="submit" class="btn btn-primary">Запази промените</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
